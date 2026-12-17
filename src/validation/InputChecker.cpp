@@ -24,7 +24,7 @@ bool InputChecker::checkName(const string& name) {
     unsigned char first = static_cast<unsigned char>(t.front());
     bool startsWithLetter = (first >= 'A' && first <= 'Z') ||
                             (first >= 'a' && first <= 'z') ||
-                            (first >= 128); // кириллица UTF-8
+                            (first >= 128); 
     if (!startsWithLetter) return false;
 
     for (unsigned char c : t) {

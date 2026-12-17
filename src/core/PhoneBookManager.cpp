@@ -1,6 +1,7 @@
 #include "PhoneBookManager.h"
 #include <algorithm>
 #include <cctype>
+#include <tuple>
 using namespace std;
 
 PhoneBookManager::PhoneBookManager(shared_ptr<IRepository> repo)
@@ -10,8 +11,15 @@ PhoneBookManager::PhoneBookManager(shared_ptr<IRepository> repo)
 
 bool PhoneBookManager::addContact(const Person& p) {
     if (!p.hasRequiredFields() || !p.validate()) return false;
+
     Person np = p;
-    if (np.getId() == 0) np.setId(Person::nextId());
+    if (np.getId() == 0) {
+        int maxId = 0;
+        for (const auto& c : contacts)
+            if (c.getId() > maxId) maxId = c.getId();
+        np.setId(maxId + 1);
+    }
+
     contacts.push_back(np);
     saveToRepo();
     return true;
@@ -140,7 +148,17 @@ void PhoneBookManager::sortByAddress() {
 void PhoneBookManager::sortByBirthDate() {
     sort(contacts.begin(), contacts.end(),
         [](const Person& a, const Person& b) {
-            return a.getBirthDate() < b.getBirthDate();
+            // Разбираем "dd.mm.yyyy"
+            auto parse = [](const std::string& s) {
+                size_t p1 = s.find('.');
+                size_t p2 = (p1 != std::string::npos) ? s.find('.', p1 + 1) : std::string::npos;
+                if (p1 == std::string::npos || p2 == std::string::npos) return std::make_tuple(0,0,0);
+                int d = std::stoi(s.substr(0, p1));
+                int m = std::stoi(s.substr(p1 + 1, p2 - p1 - 1));
+                int y = std::stoi(s.substr(p2 + 1));
+                return std::make_tuple(y, m, d);
+            };
+            return parse(a.getBirthDate()) < parse(b.getBirthDate());
         });
 }
 
