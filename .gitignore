@@ -1,0 +1,8 @@
+build/
+contacts.json
+*.exe
+*.dll
+*.o
+*.obj
+*.a
+.vscode/

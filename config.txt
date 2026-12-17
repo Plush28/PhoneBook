@@ -1,0 +1,2 @@
+storage=db
+gui=1
